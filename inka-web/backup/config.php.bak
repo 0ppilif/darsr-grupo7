@@ -1,0 +1,8 @@
+<?php
+define('DB_HOST', '200.100.0.3');
+define('DB_USER', 'inka_app');
+define('DB_PASS', 'Inka2026!');
+define('DB_NAME', 'inka_db');
+define('ADMIN_DEFAULT_USER', 'cisco');
+define('ADMIN_DEFAULT_PASS', 'cisco');
+?>
