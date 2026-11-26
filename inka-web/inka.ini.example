@@ -1,0 +1,18 @@
+; /etc/inka/inka.ini  —  NO subir a Git. Propietario root:www-data, permisos 0640.
+;   sudo install -d -m 750 -o root -g www-data /etc/inka
+;   sudo install -m 640 -o root -g www-data inka.ini /etc/inka/inka.ini
+; Las credenciales originales (inka_app / Inka2026!, cisco/cisco) están comprometidas
+; por estar publicadas: NO reutilizarlas.
+
+DB_HOST = 10.N.2.X          ; IP privada de la instancia de base de datos
+DB_PORT = 3306
+DB_NAME = inka_gN
+DB_USER = inka_app
+DB_PASS = CAMBIAR_por_clave_generada_con_openssl_rand
+DB_SSL = 0                  ; 1 si se habilita TLS en MariaDB (opcional, H-GN-17)
+DB_SSL_CA =
+
+; Administrador del panel. Generar con: php scripts/gen-admin-secret.php
+ADMIN_USER = admin.inka
+ADMIN_PASS_HASH = "$2y$12$...hash_bcrypt..."
+ADMIN_TOTP_SECRET = BASE32SECRETO

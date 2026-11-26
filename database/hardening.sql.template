@@ -1,0 +1,31 @@
+-- =====================================================================
+-- Empresa INKA - Endurecimiento de MariaDB (remedia H-GN-07, H-GN-08, H-GN-09)
+-- Ejecutar como root DESPUÉS de:   mysql inka_g@@N@@ < inka_db.sql
+-- Lo genera infra/provision-db.sh reemplazando @@N@@ y @@APP_PASS@@.
+-- =====================================================================
+
+-- 1) Eliminar el usuario heredado: ALL PRIVILEGES ON *.* WITH GRANT OPTION desde '%'
+DROP USER IF EXISTS 'inka_app'@'%';
+
+-- 2) Limpieza equivalente a mysql_secure_installation
+DELETE FROM mysql.global_priv WHERE User = '';
+DROP DATABASE IF EXISTS test;
+DELETE FROM mysql.db WHERE Db = 'test' OR Db = 'test\\_%';
+
+-- 3) Usuario de aplicación con mínimo privilegio:
+--    - solo sobre inka_g@@N@@
+--    - solo desde la subred web 10.@@N@@.1.0/24
+--    - solo las operaciones que usa la aplicación
+CREATE USER 'inka_app'@'10.@@N@@.1.%' IDENTIFIED BY '@@APP_PASS@@';
+GRANT SELECT, UPDATE (stock) ON inka_g@@N@@.productos      TO 'inka_app'@'10.@@N@@.1.%';
+GRANT SELECT, INSERT         ON inka_g@@N@@.clientes       TO 'inka_app'@'10.@@N@@.1.%';
+GRANT SELECT, INSERT         ON inka_g@@N@@.pedidos        TO 'inka_app'@'10.@@N@@.1.%';
+GRANT SELECT, INSERT         ON inka_g@@N@@.detalle_pedido TO 'inka_app'@'10.@@N@@.1.%';
+-- Opcional (H-GN-17): exigir TLS cuando se configure ssl_cert/ssl_key en MariaDB
+-- ALTER USER 'inka_app'@'10.@@N@@.1.%' REQUIRE SSL;
+
+FLUSH PRIVILEGES;
+
+-- Evidencia para el informe:
+SHOW GRANTS FOR 'inka_app'@'10.@@N@@.1.%';
+SELECT User, Host FROM mysql.user;

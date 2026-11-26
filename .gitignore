@@ -3,3 +3,8 @@
 .env
 __pycache__/
 .DS_Store
+*.ini
+!inka-web/inka.ini.example
+infra/.state-*
+resultados-*.json
+dist/

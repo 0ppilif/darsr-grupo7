@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DARSR · Gobernanza Activa y Cumplimiento · Empresa INKA</title>
+  <meta name="description" content="Sistema de Gobernanza Activa y Cumplimiento (Compliance-as-Code) para la migración segura de Empresa INKA a AWS.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f766e'/><path d='M16 6l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V9z' fill='white'/></svg>">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 32 32" width="30" height="30"><rect width="32" height="32" rx="7" fill="#0f766e"/><path d="M16 6l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V9z" fill="#fff"/></svg>
+      </div>
+      <div>
+        <strong>INKA · GRC</strong>
+        <small id="brand-group">Grupo N</small>
+      </div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <button class="btn ghost sm" id="btn-export">Exportar JSON</button>
+      <label class="btn ghost sm">Importar JSON<input type="file" id="file-import" accept="application/json" hidden></label>
+      <span id="save-state" class="muted">—</span>
+    </div>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+  <div id="modal" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <header><h3 id="modal-title"></h3><button class="icon" id="modal-close" aria-label="Cerrar">✕</button></header>
+      <form id="modal-form"></form>
+    </div>
+  </div>
+  <div id="toast" role="status"></div>
+
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="vendor/jspdf.plugin.autotable.min.js"></script>
+  <script src="assets/iso27001.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

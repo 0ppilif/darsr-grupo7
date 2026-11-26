@@ -1,0 +1,162 @@
+{
+  "tipo": "inka-compliance-results",
+  "version": 1,
+  "grupo": 7,
+  "modo": "externo",
+  "region": null,
+  "objetivo": "127.0.0.1",
+  "generado": "2026-11-26T18:26:06+00:00",
+  "herramienta": "scripts/audit_inka.py",
+  "resumen": {
+    "total": 11,
+    "pass": 9,
+    "fail": 2
+  },
+  "resultados": [
+    {
+      "id": "EXT-01",
+      "nombre": "Nmap: solo 22/80/443 expuestos en la web (sin 3306/445/8888)",
+      "controles": [
+        "8.20",
+        "8.21"
+      ],
+      "hallazgos": [
+        "H-G7-02",
+        "H-G7-03"
+      ],
+      "resultado": "FAIL",
+      "evidencia": "{\"puertos_abiertos\": [80, 443, 3306], \"nmap\": \"Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-11-26 15:26 -03\\nNmap scan report for localhost (127.0.0.1)\\nHost is up (0.00017s latency).\\nNot shown: 6 closed tcp ports (conn-refused)\\nPORT     STATE SERVICE\\n80/tcp   open  http\\n443/tcp  open  https\\n3306/tcp open  mysql\\n\\nNmap done: 1 IP address (1 host up) scanned in 0.03 seconds\\n\"}"
+    },
+    {
+      "id": "EXT-02",
+      "nombre": "Acceso directo al puerto 3306 desde Internet denegado",
+      "controles": [
+        "8.20",
+        "8.22"
+      ],
+      "hallazgos": [
+        "H-G7-02",
+        "H-G7-08"
+      ],
+      "resultado": "FAIL",
+      "evidencia": "{\"3306_abierto\": {\"127.0.0.1\": true}}"
+    },
+    {
+      "id": "EXT-03",
+      "nombre": "HTTP redirige a HTTPS (301/308)",
+      "controles": [
+        "8.24",
+        "5.14"
+      ],
+      "hallazgos": [
+        "H-G7-04"
+      ],
+      "resultado": "PASS",
+      "evidencia": "{\"http_code\": \"301\", \"location\": \"https://127.0.0.1/\"}"
+    },
+    {
+      "id": "EXT-04",
+      "nombre": "HTTPS operativo con TLS 1.2/1.3 y sin TLS 1.0/1.1",
+      "controles": [
+        "8.24",
+        "5.14"
+      ],
+      "hallazgos": [
+        "H-G7-04"
+      ],
+      "resultado": "PASS",
+      "evidencia": "{\"version\": \"TLSv1.3\", \"cifrado\": \"TLS_AES_256_GCM_SHA384\", \"acepta_tls_1.0_1.1\": false}"
+    },
+    {
+      "id": "EXT-05",
+      "nombre": "Cabeceras de seguridad presentes (HSTS, XFO, nosniff, CSP)",
+      "controles": [
+        "8.26",
+        "8.28"
+      ],
+      "hallazgos": [
+        "H-G7-14"
+      ],
+      "resultado": "PASS",
+      "evidencia": "{\"faltantes\": []}"
+    },
+    {
+      "id": "EXT-06",
+      "nombre": "Sin divulgación de versión (Server/X-Powered-By)",
+      "controles": [
+        "8.9"
+      ],
+      "hallazgos": [
+        "H-G7-20"
+      ],
+      "resultado": "PASS",
+      "evidencia": "{\"cabeceras_reveladoras\": []}"
+    },
+    {
+      "id": "EXT-07",
+      "nombre": "Cookie de sesión con Secure, HttpOnly y SameSite",
+      "controles": [
+        "8.26",
+        "8.5"
+      ],
+      "hallazgos": [
+        "H-G7-14"
+      ],
+      "resultado": "PASS",
+      "evidencia": "{\"set-cookie\": [\"set-cookie: inkasessid=eee6532a7mccf92565efuusms5; path=/; secure; httponly; samesite=strict\"]}"
+    },
+    {
+      "id": "EXT-08",
+      "nombre": "Rutas y archivos sensibles denegados (backup, .bak, config, .git, .sql)",
+      "controles": [
+        "8.9",
+        "8.12",
+        "5.17"
+      ],
+      "hallazgos": [
+        "H-G7-05",
+        "H-G7-06"
+      ],
+      "resultado": "PASS",
+      "evidencia": "{\"codigos\": {\"/backup/config.php.bak\": \"403\", \"/backup/\": \"403\", \"/config.php\": \"404\", \"/includes/config.php\": \"404\", \"/.git/config\": \"403\", \"/inka_db.sql\": \"403\", \"/database/inka_db.sql\": \"404\", \"/legacy/inka-web/config.php\": \"404\"}}"
+    },
+    {
+      "id": "EXT-09",
+      "nombre": "admin.php exige autenticación (sin exposición de datos personales)",
+      "controles": [
+        "8.3",
+        "5.15",
+        "5.34",
+        "8.5"
+      ],
+      "hallazgos": [
+        "H-G7-10"
+      ],
+      "resultado": "PASS",
+      "evidencia": "{\"http_code\": \"302\", \"location\": \"https://127.0.0.1/login.php\", \"pii_visible\": false}"
+    },
+    {
+      "id": "EXT-10",
+      "nombre": "Catálogo operativo y conectado a la BD (prueba funcional E2E)",
+      "controles": [
+        "8.29"
+      ],
+      "hallazgos": [],
+      "resultado": "PASS",
+      "evidencia": "{\"catalogo_con_productos\": true, \"bytes\": 7192}"
+    },
+    {
+      "id": "EXT-11",
+      "nombre": "Errores sin divulgación técnica (entrada maliciosa en buscador)",
+      "controles": [
+        "8.28",
+        "8.26"
+      ],
+      "hallazgos": [
+        "H-G7-12"
+      ],
+      "resultado": "PASS",
+      "evidencia": "{\"divulga_error\": false}"
+    }
+  ]
+}
