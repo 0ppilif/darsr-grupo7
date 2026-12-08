@@ -4,7 +4,7 @@ Sistema de **Gobernanza Activa y Cumplimiento (Compliance-as-Code)** para la Eva
 *Diseño de Arquitectura de Redes Seguras* (INACAP La Serena, docente Marcos Rodríguez Cerda).
 
 - **Sistema publicado:** https://darsr-grupoN.pages.dev
-- **Datos y evidencias:** [`data/proyecto-grupoN.json`](data/proyecto-grupoN.json)
+- **Datos y evidencias:** [`data/proyecto-grupo7.json`](data/proyecto-grupo7.json)
 - **Script de auditoría:** [`scripts/audit_inka.py`](scripts/audit_inka.py)
 
 > Reemplace `N` por el número de grupo en el nombre del repositorio, en el archivo de datos y en
@@ -16,7 +16,7 @@ Sistema de **Gobernanza Activa y Cumplimiento (Compliance-as-Code)** para la Eva
 | Ruta | Contenido |
 |---|---|
 | `index.html`, `assets/`, `vendor/` | Aplicación web estática (sin backend). Persistencia en `localStorage`, exportación/importación JSON y PDF con jsPDF (MIT, vendorizado). |
-| `data/proyecto-grupoN.json` | Alcance, inventario (22 activos), 22 hallazgos `H-GN-XX`, matriz de responsabilidad compartida, SoA con los 93 controles ISO/IEC 27001:2022, plan de migración, resultados de verificación y políticas. |
+| `data/proyecto-grupo7.json` | Alcance, inventario (22 activos), 22 hallazgos `H-GN-XX`, matriz de responsabilidad compartida, SoA con los 93 controles ISO/IEC 27001:2022, plan de migración, resultados de verificación y políticas. |
 | `scripts/audit_inka.py` | Auditoría automatizada: AWS CLI (IAM/MFA, Budgets, VPC, SG, EBS, CloudTrail, IMDSv2), pruebas activas (Nmap, TLS, cabeceras, rutas sensibles, 3306) y privilegios de MariaDB. Genera el JSON que ingiere el módulo *Verificación*. |
 | `inka-web/` | Plataforma web **remediada**: `public/` (DocumentRoot) e `includes/` (fuera del webroot). |
 | `database/` | `inka_db.sql` (original del docente) + `hardening.sql.template` (mínimo privilegio). |
@@ -62,13 +62,22 @@ ssh -i $KEY_NAME.pem ubuntu@$WEB_IP "sudo systemctl disable --now tinyproxy"
 El entorno AWS de la actividad no permite activar MFA en la cuenta root ni en los usuarios IAM. Por instrucción del
 docente, el requisito se cumple **documentando el procedimiento de activación**. El procedimiento completo (requisitos,
 pasos para root, pasos para usuarios IAM con la política `DenyAllWithoutMFA` y comandos de verificación) está en
-`data/proyecto-grupoN.json` → `mfa`. Se edita en **Alcance → Procedimiento de activación de MFA** y se imprime en la
+`data/proyecto-grupo7.json` → `mfa`. Se edita en **Alcance → Procedimiento de activación de MFA** y se imprime en la
 sección 2 del PDF.
 
 Mientras la casilla *Procedimiento documentado* esté marcada, el módulo **Verificación** registra las pruebas `AWS-01` y
 `AWS-02` como **DOCUMENTADO** (se muestra igual el resultado real). Cuentan como cumplidas para los controles 8.5 y 5.17,
 pero solo si el control tiene además alguna otra prueba real cargada. La documentación nunca reemplaza al resto de las
 pruebas.
+
+### Despliegue realizado en AWS Academy Learner Lab (grupo 7, 08-12-2026)
+
+Desde AWS CloudShell (cuenta del lab, `us-east-1`) se ejecutaron `01-red.sh`, `02-security-groups.sh`, `03-instancias.sh`,
+`04-cloudtrail.sh` y `06-desplegar.sh`. Este último aprovisiona la web y la BD, genera los secretos y cierra el bastión sin
+pasos interactivos. Los secretos (clave de `inka_app` y del administrador del panel con TOTP) quedan solo en
+`~/inka-secretos-g7.txt` de CloudShell, y la llave en `~/desarrollo-ti-/inka-g7-key.pem`. Ninguno de los dos se sube a Git.
+`00-asegurar-cuenta.sh` no se usa en el lab: el MFA quedó documentado (ver abajo) y Budgets y el cifrado EBS por defecto se
+configuraron directamente.
 
 ## Verificación (Compliance-as-Code) y defensa en vivo
 
@@ -79,7 +88,7 @@ ssh -i $KEY_NAME.pem ubuntu@$WEB_IP "sudo python3 audit_inka.py db --grupo $GRUP
 ```
 
 Cargue ambos JSON en **Verificación**, remedie todo control NO CUMPLE, vuelva a ejecutar y pulse
-*Marcar CUMPLE como Verificado en SoA*. Luego **Exportar JSON** → reemplazar `data/proyecto-grupoN.json` → commit.
+*Marcar CUMPLE como Verificado en SoA*. Luego **Exportar JSON** → reemplazar `data/proyecto-grupo7.json` → commit.
 
 Pruebas típicas de la defensa: `nc -vz $WEB_IP 3306` (debe fallar), `nmap -Pn -p 22,80,443,3306 $WEB_IP`,
 `curl -skI https://$WEB_IP/`, `curl -sk -o /dev/null -w "%{http_code}" https://$WEB_IP/backup/config.php.bak`,

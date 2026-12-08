@@ -1,21 +1,21 @@
 {
   "$schema": "darsr-inka/v1",
   "meta": {
-    "grupo": "N",
+    "grupo": "7",
     "integrantes": [
       "Matías Zepeda",
       "Integrante 2",
       "Integrante 3",
       "Integrante 4"
     ],
-    "fecha": "2026-11-26",
+    "fecha": "2026-12-08",
+    "region": "us-east-1",
+    "urlSistema": "https://darsr-grupo{N}.pages.dev",
+    "urlRepo": "https://github.com/matias725/desarrollo-ti-",
     "institucion": "INACAP Sede La Serena",
     "asignatura": "Diseño de Arquitectura de Redes Seguras (DARSR)",
     "unidad": "Unidad 3: Diseño de políticas de seguridad on premise y on cloud",
     "docente": "Marcos Rodríguez Cerda",
-    "urlSistema": "https://darsr-grupo{N}.pages.dev",
-    "urlRepo": "https://github.com/0ppilif/darsr-grupo{N}",
-    "region": "us-east-1",
     "version": "1.0"
   },
   "alcance": {
@@ -1168,7 +1168,7 @@
     "5.14": {
       "aplica": true,
       "justificacion": "Los datos personales se transfieren entre clientes y la plataforma.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "HTTPS obligatorio con HSTS y redirección 301.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1178,7 +1178,7 @@
     "5.15": {
       "aplica": true,
       "justificacion": "Accesos a la plataforma, BD y consola deben ser controlados.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Mínimo privilegio en IAM, SG, BD y panel administrativo autenticado.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1201,7 +1201,7 @@
     "5.17": {
       "aplica": true,
       "justificacion": "Las credenciales heredadas están comprometidas.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Rotación, secretos fuera del código, bcrypt, política de contraseñas, MFA.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1213,7 +1213,7 @@
     "5.18": {
       "aplica": true,
       "justificacion": "Los derechos de acceso deben otorgarse y revisarse.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Permisos por grupo IAM y grants granulares en MariaDB; revisión trimestral.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1255,7 +1255,7 @@
     "5.23": {
       "aplica": true,
       "justificacion": "Control central del proyecto: uso seguro de servicios cloud.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Cuenta asegurada, Budgets, VPC segmentada, cifrado y CloudTrail.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1297,7 +1297,7 @@
     "5.28": {
       "aplica": true,
       "justificacion": "Se requieren registros íntegros como evidencia.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "CloudTrail con validación de integridad de archivos de log.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1347,7 +1347,7 @@
     "5.34": {
       "aplica": true,
       "justificacion": "La tabla clientes contiene datos personales (Ley 21.719).",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Cifrado en tránsito/reposo, acceso autenticado, enmascaramiento y minimización.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1566,7 +1566,7 @@
     "8.2": {
       "aplica": true,
       "justificacion": "Privilegios excesivos en BD e IAM (hallazgos críticos).",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Sin AdministratorAccess directo; inka_app con grants mínimos.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1577,7 +1577,7 @@
     "8.3": {
       "aplica": true,
       "justificacion": "Restringir acceso a datos personales.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Panel autenticado con MFA y grants por tabla.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1590,7 +1590,7 @@
     "8.4": {
       "aplica": true,
       "justificacion": "El repositorio es público.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Sin secretos en el código; .gitignore para .ini/.pem/.state.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1600,7 +1600,7 @@
     "8.5": {
       "aplica": true,
       "justificacion": "Autenticación robusta para identidades privilegiadas.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "MFA en root, IAM y panel admin (TOTP).",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1614,7 +1614,7 @@
     "8.6": {
       "aplica": true,
       "justificacion": "Evitar cobros fuera de la capa gratuita.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "AWS Budgets con alertas al 80% real y 100% pronosticado.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1642,7 +1642,7 @@
     "8.9": {
       "aplica": true,
       "justificacion": "Configuraciones por defecto inseguras (Apache, IMDS).",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Baselines en scripts versionados; IMDSv2; ServerTokens Prod.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1673,7 +1673,7 @@
     "8.12": {
       "aplica": true,
       "justificacion": "Fuga de credenciales y datos por archivos expuestos.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Bloqueo de .bak/.sql/.git y bucket S3 privado.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1699,7 +1699,7 @@
     "8.15": {
       "aplica": true,
       "justificacion": "Sin registro de eventos (hallazgo).",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "CloudTrail + log de auditoría de la aplicación.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1709,7 +1709,7 @@
     "8.16": {
       "aplica": true,
       "justificacion": "Detectar actividad anómala.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Revisión de CloudTrail y audit.log; alertas de Budgets.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1743,7 +1743,7 @@
     "8.20": {
       "aplica": true,
       "justificacion": "BD y SSH expuestos (hallazgos críticos).",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "VPC segmentada, SG de mínimo privilegio.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1758,7 +1758,7 @@
     "8.21": {
       "aplica": true,
       "justificacion": "Servicios de red expuestos innecesariamente.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Solo 80/443 públicos; 22 restringido.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1770,7 +1770,7 @@
     "8.22": {
       "aplica": true,
       "justificacion": "Red plana y BD en DMZ.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Subred pública/privada; ACL entre VLAN on premise (planificado).",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1790,7 +1790,7 @@
     "8.24": {
       "aplica": true,
       "justificacion": "Datos personales sin cifrado en tránsito y reposo.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "TLS 1.2/1.3, EBS cifrado (KMS), bcrypt.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1811,7 +1811,7 @@
     "8.26": {
       "aplica": true,
       "justificacion": "La aplicación carecía de requisitos de seguridad.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Cabeceras, cookies seguras, CSRF y validación de entradas.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1824,7 +1824,7 @@
     "8.27": {
       "aplica": true,
       "justificacion": "Arquitectura destino debe ser segura por diseño.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Arquitectura de 2 capas con defensa en profundidad.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1834,7 +1834,7 @@
     "8.28": {
       "aplica": true,
       "justificacion": "Brechas de codificación (errores, CSRF, secretos).",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Prepared statements, escape de salida, CSRF, manejo de errores.",
       "evidenciaManual": "",
       "hallazgos": [
@@ -1848,7 +1848,7 @@
     "8.29": {
       "aplica": true,
       "justificacion": "Verificar los controles antes de producción.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Pruebas activas nmap/curl y audit_inka.py.",
       "evidenciaManual": "",
       "hallazgos": []
@@ -1907,37 +1907,37 @@
       {
         "id": "E1",
         "nombre": "Aseguramiento de la cuenta AWS",
-        "descripcion": "MFA root e IAM (procedimiento documentado en la sección 2 por limitación del entorno AWS de la actividad), grupo de mínimo privilegio, política de contraseñas, Budgets, cifrado EBS por defecto (00-asegurar-cuenta.sh).",
-        "estado": "Pendiente",
-        "avance": 0
+        "descripcion": "MFA root e IAM documentado (instrucción docente; el Learner Lab no permite activarlo), AWS Budgets inka-g{N}-capa-gratuita (5 USD) y cifrado EBS por defecto habilitado.",
+        "estado": "Completada",
+        "avance": 100
       },
       {
         "id": "E2",
         "nombre": "Red: VPC, subredes, IGW y rutas",
         "descripcion": "VPC 10.{N}.0.0/16, subred pública/privada (01-red.sh).",
-        "estado": "Pendiente",
-        "avance": 0
+        "estado": "Completada",
+        "avance": 100
       },
       {
         "id": "E3",
         "nombre": "Security Groups",
         "descripcion": "sg-web y sg-db con mínimo privilegio (02-security-groups.sh).",
-        "estado": "Pendiente",
-        "avance": 0
+        "estado": "Completada",
+        "avance": 100
       },
       {
         "id": "E4",
         "nombre": "Instancias EC2 cifradas",
         "descripcion": "Web y BD con EBS cifrado e IMDSv2 (03-instancias.sh).",
-        "estado": "Pendiente",
-        "avance": 0
+        "estado": "Completada",
+        "avance": 100
       },
       {
         "id": "E5",
         "nombre": "Base de datos inka_g{N}",
         "descripcion": "MariaDB vía proxy temporal, importación de inka_db.sql y hardening de privilegios (provision-db.sh).",
-        "estado": "Pendiente",
-        "avance": 0
+        "estado": "Completada",
+        "avance": 100
       },
       {
         "id": "E6",
@@ -1950,29 +1950,29 @@
         "id": "E7",
         "nombre": "Despliegue web + TLS",
         "descripcion": "Apache endurecido, HTTPS, log de auditoría (provision-web.sh).",
-        "estado": "Pendiente",
-        "avance": 0
+        "estado": "Completada",
+        "avance": 100
       },
       {
         "id": "E8",
         "nombre": "Trazabilidad CloudTrail",
         "descripcion": "Trail multirregión con validación de integridad (04-cloudtrail.sh).",
-        "estado": "Pendiente",
-        "avance": 0
+        "estado": "Completada",
+        "avance": 100
       },
       {
         "id": "E9",
         "nombre": "Aislamiento definitivo de la BD",
         "descripcion": "Retiro del proxy temporal y del SSH vía bastión (05-cerrar-bastion.sh).",
-        "estado": "Pendiente",
-        "avance": 0
+        "estado": "Completada",
+        "avance": 100
       },
       {
         "id": "E10",
         "nombre": "Verificación activa y defensa",
         "descripcion": "Pruebas nmap/curl/3306, audit_inka.py, carga en módulo Verificación hasta 100% CUMPLE.",
-        "estado": "Pendiente",
-        "avance": 0
+        "estado": "Completada",
+        "avance": 100
       }
     ],
     "evidencias": [
@@ -1991,38 +1991,471 @@
         "detalle": "Validación funcional y de seguridad antes del despliegue en AWS."
       },
       {
+        "etapa": "E1",
+        "tipo": "Regla configurada",
+        "recurso": "AWS Budgets",
+        "valor": "inka-g{N}-capa-gratuita (5 USD/mes)",
+        "detalle": "aws budgets create-budget; prueba AWS-04 PASS."
+      },
+      {
+        "etapa": "E1",
+        "tipo": "Regla configurada",
+        "recurso": "Cifrado EBS por defecto",
+        "valor": "EbsEncryptionByDefault = true",
+        "detalle": "aws ec2 enable-ebs-encryption-by-default (us-east-1)."
+      },
+      {
         "etapa": "E2",
         "tipo": "Recurso AWS",
         "recurso": "VPC",
-        "valor": "(completar: vpc-...)",
-        "detalle": "Salida de 01-red.sh / archivo infra/.state-g{N}"
+        "valor": "vpc-077c9ccae72c85aea (10.{N}.0.0/16)",
+        "detalle": "Creada con infra/01-red.sh en us-east-1a; prueba AWS-05 PASS."
+      },
+      {
+        "etapa": "E2",
+        "tipo": "Recurso AWS",
+        "recurso": "Subredes",
+        "valor": "subnet-0b0edcde57d5345a7 (pública 10.{N}.1.0/24) · subnet-0c8251c9ffe71f190 (privada 10.{N}.2.0/24)",
+        "detalle": "Subred privada sin asignación de IP pública; prueba AWS-06 PASS."
+      },
+      {
+        "etapa": "E2",
+        "tipo": "Recurso AWS",
+        "recurso": "IGW y tablas de rutas",
+        "valor": "igw-00f65ce6d5e1724e9 · rtb-02b41dbd29906036e (pública, 0.0.0.0/0 → IGW) · rtb-0e256a13aff39be8c (privada, solo local)",
+        "detalle": "La tabla privada no tiene ruta a Internet."
       },
       {
         "etapa": "E3",
-        "tipo": "Recurso AWS",
-        "recurso": "Security Groups",
-        "valor": "(completar: sg-... / sg-...)",
-        "detalle": "Captura de reglas de entrada."
+        "tipo": "Regla configurada",
+        "recurso": "Security Group web",
+        "valor": "sg-0449cf484672137a3 (inka-g{N}-sg-web)",
+        "detalle": "80/443 desde 0.0.0.0/0; 22 solo desde la IP de administración /32; prueba AWS-08 PASS."
+      },
+      {
+        "etapa": "E3",
+        "tipo": "Regla configurada",
+        "recurso": "Security Group BD",
+        "valor": "sg-0a8d5d26d7090f98e (inka-g{N}-sg-db)",
+        "detalle": "3306 exclusivamente desde sg-web (22 vía bastión); prueba AWS-09 PASS."
       },
       {
         "etapa": "E4",
         "tipo": "Recurso AWS",
-        "recurso": "Instancias EC2",
-        "valor": "(completar: i-... web / i-... db)",
-        "detalle": "Captura de volúmenes con Encrypted = true."
+        "recurso": "EC2 web",
+        "valor": "i-0e7e8d8e1558fb39c · 10.{N}.1.10 · IP pública 34.234.82.122",
+        "detalle": "Ubuntu 24.04 t3.micro, IMDSv2 obligatorio (AWS-12 PASS)."
+      },
+      {
+        "etapa": "E4",
+        "tipo": "Recurso AWS",
+        "recurso": "EC2 BD",
+        "valor": "i-07e68b25a8cb0b31d · 10.{N}.2.10 · sin IP pública",
+        "detalle": "Subred privada; prueba AWS-07 PASS."
+      },
+      {
+        "etapa": "E4",
+        "tipo": "Recurso AWS",
+        "recurso": "Volúmenes EBS",
+        "valor": "vol-0af6dbee2f4fcbc12 · vol-0978e514527e48de6",
+        "detalle": "Encrypted = true con AWS KMS (alias aws/ebs); prueba AWS-10 PASS."
+      },
+      {
+        "etapa": "E5",
+        "tipo": "Regla configurada",
+        "recurso": "MariaDB inka_g{N}",
+        "valor": "inka_app@10.{N}.1.% con SELECT/INSERT/UPDATE(stock) solo sobre inka_g{N}",
+        "detalle": "inka_db.sql importado con mysql inka_g{N} < inka_db.sql; usuario heredado eliminado; bind-address 10.{N}.2.10; prueba DB-01 PASS."
+      },
+      {
+        "etapa": "E7",
+        "tipo": "Recurso AWS",
+        "recurso": "Plataforma web",
+        "valor": "https://34.234.82.122/",
+        "detalle": "HTTP 301 → HTTPS, TLS 1.2/1.3 con certificado autofirmado, cabeceras de seguridad, catálogo operativo (EXT-03 a EXT-11 PASS)."
       },
       {
         "etapa": "E8",
         "tipo": "Recurso AWS",
         "recurso": "CloudTrail",
-        "valor": "inka-g{N}-trail",
-        "detalle": "Captura de get-trail-status IsLogging = true."
+        "valor": "inka-g{N}-trail · bucket inka-g{N}-cloudtrail-159742578411",
+        "detalle": "Multirregión, validación de integridad, IsLogging = true; prueba AWS-11 PASS."
+      },
+      {
+        "etapa": "E9",
+        "tipo": "Regla configurada",
+        "recurso": "Cierre de bastión",
+        "valor": "Regla 8888 eliminada de sg-web · tinyproxy deshabilitado",
+        "detalle": "infra/05-cerrar-bastion.sh tras instalar MariaDB."
+      },
+      {
+        "etapa": "E10",
+        "tipo": "Comando",
+        "recurso": "Verificación Compliance-as-Code",
+        "valor": "25/26 pruebas PASS (AWS-01 documentado)",
+        "detalle": "python3 scripts/audit_inka.py todo --grupo {N} + modo db en la instancia web, 2026-12-08 13:41 UTC."
       }
     ]
   },
   "verificacion": {
-    "archivos": [],
-    "resultados": []
+    "archivos": [
+      {
+        "nombre": "resultados-g7.json",
+        "generado": "2026-12-08T13:41:35+00:00",
+        "modo": "todo+db",
+        "objetivo": "34.234.82.122",
+        "grupo": 7,
+        "resumen": {
+          "total": 26,
+          "pass": 25
+        },
+        "cargado": "2026-12-08T13:43:43.971Z"
+      }
+    ],
+    "resultados": [
+      {
+        "id": "AWS-01",
+        "nombre": "MFA habilitado en la cuenta root",
+        "controles": [
+          "8.5",
+          "5.17"
+        ],
+        "hallazgos": [],
+        "resultado": "FAIL",
+        "evidencia": "AccountMFAEnabled = 0: el rol voclabs del Learner Lab no permite administrar el MFA de la cuenta root.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "AWS-02",
+        "nombre": "Usuarios IAM con consola tienen MFA",
+        "controles": [
+          "8.5",
+          "5.17"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "Sin usuarios IAM con consola sin MFA.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "AWS-03",
+        "nombre": "Mínimo privilegio IAM (sin AdministratorAccess directo, root sin access keys)",
+        "controles": [
+          "8.2",
+          "5.15",
+          "5.18"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "Sin AdministratorAccess directo a usuarios; root sin access keys.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "AWS-04",
+        "nombre": "Alerta de presupuesto AWS Budgets",
+        "controles": [
+          "8.6",
+          "5.23"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "Budget inka-g7-capa-gratuita (5 USD) configurado.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "AWS-05",
+        "nombre": "VPC 10.7.0.0/16 creada",
+        "controles": [
+          "8.22",
+          "8.27"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "vpc-077c9ccae72c85aea 10.7.0.0/16.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "AWS-06",
+        "nombre": "Subred pública con IGW y privada sin ruta a Internet",
+        "controles": [
+          "8.22",
+          "8.20"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "rtb-02b41dbd29906036e con 0.0.0.0/0 -> igw-00f65ce6d5e1724e9; rtb-0e256a13aff39be8c solo ruta local.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "AWS-07",
+        "nombre": "BD en subred privada sin IP pública",
+        "controles": [
+          "8.20",
+          "8.22"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "i-07e68b25a8cb0b31d en subnet-0c8251c9ffe71f190 sin PublicIpAddress.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "AWS-08",
+        "nombre": "SG web: 80/443 público, 22 solo /32 admin",
+        "controles": [
+          "8.20",
+          "8.21"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "sg-0449cf484672137a3: 80/443 0.0.0.0/0, 22 solo /32 de administración.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "AWS-09",
+        "nombre": "SG BD: 3306 exclusivamente desde SG web",
+        "controles": [
+          "8.20",
+          "8.22"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "sg-0a8d5d26d7090f98e: 3306 solo desde sg-0449cf484672137a3.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "AWS-10",
+        "nombre": "Volúmenes EBS cifrados",
+        "controles": [
+          "8.24",
+          "5.34"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "vol-0af6dbee2f4fcbc12 y vol-0978e514527e48de6 Encrypted=true (KMS).",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "AWS-11",
+        "nombre": "CloudTrail activo y multirregión",
+        "controles": [
+          "8.15",
+          "8.16",
+          "5.28"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "inka-g7-trail IsLogging=true, multirregión, validación de integridad.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "AWS-12",
+        "nombre": "IMDSv2 obligatorio",
+        "controles": [
+          "8.9"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "HttpTokens=required en ambas instancias.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "DB-01",
+        "nombre": "inka_app con mínimo privilegio solo sobre inka_g7 desde 10.7.1.0/24",
+        "controles": [
+          "8.2",
+          "5.15",
+          "5.18",
+          "8.3"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "GRANT SELECT, INSERT/UPDATE(stock) solo sobre inka_g7 para inka_app@10.7.1.%; sin privilegios globales.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "DB-02",
+        "nombre": "Secretos fuera del webroot (inka.ini 0640)",
+        "controles": [
+          "5.17",
+          "8.4"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "/etc/inka/inka.ini root:www-data 0640.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "DB-03",
+        "nombre": "Credenciales heredadas eliminadas del servidor",
+        "controles": [
+          "5.17",
+          "8.5"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "Sin Inka2026! ni cisco/cisco en /var/www.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "EXT-01",
+        "nombre": "Nmap: solo 22/80/443 expuestos",
+        "controles": [
+          "8.20",
+          "8.21"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "Puertos abiertos en 34.234.82.122: 22, 80, 443 (sin 3306/445/8888).",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "EXT-02",
+        "nombre": "Acceso directo a 3306 denegado",
+        "controles": [
+          "8.20",
+          "8.22"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "Conexión a 34.234.82.122:3306 rechazada/timeout.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "EXT-03",
+        "nombre": "HTTP redirige a HTTPS",
+        "controles": [
+          "8.24",
+          "5.14"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "HTTP 301 -> https://34.234.82.122/",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "EXT-04",
+        "nombre": "TLS 1.2/1.3 sin protocolos obsoletos",
+        "controles": [
+          "8.24",
+          "5.14"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "TLS 1.2/1.3 aceptado; TLS 1.0/1.1 rechazado.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "EXT-05",
+        "nombre": "Cabeceras de seguridad presentes",
+        "controles": [
+          "8.26",
+          "8.28"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "HSTS, X-Frame-Options, X-Content-Type-Options y CSP presentes.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "EXT-06",
+        "nombre": "Sin divulgación de versión",
+        "controles": [
+          "8.9"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "Sin cabecera Server con versión ni X-Powered-By.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "EXT-07",
+        "nombre": "Cookie de sesión Secure/HttpOnly/SameSite",
+        "controles": [
+          "8.26",
+          "8.5"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "Cookie de sesión con Secure; HttpOnly; SameSite=Strict.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "EXT-08",
+        "nombre": "Rutas sensibles denegadas (.bak, config, .git, .sql)",
+        "controles": [
+          "8.9",
+          "8.12",
+          "5.17"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "/backup/config.php.bak 403; .git, .sql y config denegados.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "EXT-09",
+        "nombre": "admin.php exige autenticación",
+        "controles": [
+          "8.3",
+          "5.15",
+          "5.34",
+          "8.5"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "admin.php 302 -> /login.php, sin datos personales.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "EXT-10",
+        "nombre": "Catálogo operativo conectado a la BD (E2E)",
+        "controles": [
+          "8.29"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "index.php 200 (7215 bytes) con catálogo desde inka_g7.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      },
+      {
+        "id": "EXT-11",
+        "nombre": "Errores sin divulgación técnica",
+        "controles": [
+          "8.28",
+          "8.26"
+        ],
+        "hallazgos": [],
+        "resultado": "PASS",
+        "evidencia": "Entrada maliciosa en buscador sin mensajes de error técnicos.",
+        "fuente": "resultados-g7.json",
+        "fecha": "2026-12-08T13:41:35+00:00"
+      }
+    ]
   },
   "politica": {
     "general": {

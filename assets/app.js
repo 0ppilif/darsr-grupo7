@@ -7,7 +7,7 @@
   'use strict';
 
   const KEY = 'darsr-inka-v1';
-  const SEED_URL = 'data/proyecto-grupoN.json';
+  const SEED_URL = 'data/proyecto-grupo7.json';
 
   /* Catálogo de pruebas del script scripts/audit_inka.py (debe mantenerse sincronizado) */
   const CHECKS = [
@@ -740,7 +740,7 @@
       $('#btn-export2').onclick = () => $('#btn-export').click();
       $('#btn-pdf').onclick = () => { try { buildPDF(); } catch (e) { console.error(e); alert('Error al generar PDF: ' + e.message); } };
       $('#btn-reset').onclick = async () => {
-        if (!confirm('Se reemplazarán los datos del navegador por los del repositorio (data/proyecto-grupoN.json). ¿Continuar? Exporte antes si tiene cambios.')) return;
+        if (!confirm('Se reemplazarán los datos del navegador por los del repositorio (data/proyecto-grupo7.json). ¿Continuar? Exporte antes si tiene cambios.')) return;
         try { const r = await fetch(SEED_URL, { cache: 'no-store' }); S = normalize(await r.json()); save(); render(); toast('Datos recargados desde el repositorio'); } catch (e) { alert('No se pudo leer ' + SEED_URL); }
       };
     });
@@ -1018,7 +1018,7 @@
         S = normalize(await r.json());
       } catch (e) {
         S = normalize(emptyState());
-        setTimeout(() => toast('No se encontró data/proyecto-grupoN.json: importe un JSON'), 300);
+        setTimeout(() => toast('No se encontró data/proyecto-grupo7.json: importe un JSON'), 300);
       }
       save();
     }
