@@ -108,6 +108,7 @@
       migracion: { arquitectura: '', etapas: [], evidencias: [] },
       verificacion: { archivos: [], resultados: [] },
       politica: { general: { objetivo: '', alcance: '', roles: [], marco: [], lineamientos: [], sanciones: '', revision: '' }, especificas: [] },
+      mfa: { documentado: false, instruccion: '', limitacion: '', requisitos: [], pasosRoot: [], pasosIAM: [], verificacion: [] },
     };
   }
 
@@ -120,6 +121,7 @@
     out.verificacion = Object.assign(emptyState().verificacion, d.verificacion || {});
     out.politica = Object.assign(emptyState().politica, d.politica || {});
     out.politica.general = Object.assign(emptyState().politica.general, (d.politica || {}).general || {});
+    out.mfa = Object.assign(emptyState().mfa, d.mfa || {});
     window.ISO27001.forEach((c) => {
       if (!out.soa[c.id]) out.soa[c.id] = { aplica: true, justificacion: '', estado: 'Planificado', implementacion: '', evidenciaManual: '', hallazgos: [] };
     });
@@ -127,8 +129,29 @@
   }
 
   /* ------------------------------------------------------------ cálculos */
+  /* Pruebas de MFA que pueden darse por cumplidas con el procedimiento documentado
+   * (instrucción docente 01-12-2026: el entorno AWS de la actividad no permite activar MFA). */
+  const MFA_CHECKS = ['AWS-01', 'AWS-02'];
+  const mfaDoc = () => !!(S.mfa && S.mfa.documentado && (S.mfa.pasosRoot || []).length && (S.mfa.pasosIAM || []).length);
+  /** Resultado efectivo: una prueba de MFA en FAIL o sin cargar se considera DOCUMENTADO si el procedimiento está registrado. */
+  function effectiveResults() {
+    const real = S.verificacion.resultados;
+    if (!mfaDoc()) return real;
+    const out = real.map((r) => (MFA_CHECKS.includes(r.id) && r.resultado !== 'PASS' ? Object.assign({}, r, { resultado: 'PASS', documentado: true, resultadoReal: r.resultado }) : r));
+    MFA_CHECKS.forEach((id) => {
+      if (!out.some((r) => r.id === id)) {
+        const c = CHECKS.find((x) => x.id === id);
+        out.push({ id, nombre: c.nombre, controles: c.controles, hallazgos: [], resultado: 'PASS', documentado: true, resultadoReal: 'SIN RESULTADO', evidencia: 'Procedimiento de activación de MFA documentado (sección 2 del documento técnico), según instrucción docente del 01-12-2026.', fuente: 'Procedimiento documentado', fecha: '' });
+      }
+    });
+    return out;
+  }
+  const resLabel = (r) => (r && r.documentado ? 'DOCUMENTADO' : r ? r.resultado : '');
   function resultsFor(cid) {
-    return S.verificacion.resultados.filter((r) => (r.controles || []).includes(cid));
+    // La documentación de MFA solo reemplaza a AWS-01/AWS-02: sin ninguna otra prueba real cargada, el control queda sin evidencia.
+    const realOtras = S.verificacion.resultados.filter((r) => (r.controles || []).includes(cid) && !MFA_CHECKS.includes(r.id));
+    if (!realOtras.length) return S.verificacion.resultados.filter((r) => (r.controles || []).includes(cid));
+    return effectiveResults().filter((r) => (r.controles || []).includes(cid));
   }
   function expectedChecks(cid) {
     return CHECKS.filter((c) => c.controles.includes(cid));
@@ -144,7 +167,7 @@
     const rs = resultsFor(cid);
     if (rs.length) {
       const fail = rs.filter((r) => r.resultado !== 'PASS');
-      return { st: fail.length ? 'NO CUMPLE' : 'CUMPLE', modo: 'Automática', rs, fail };
+      return { st: fail.length ? 'NO CUMPLE' : 'CUMPLE', modo: rs.some((r) => r.documentado) ? 'Automática + documentada' : 'Automática', rs, fail };
     }
     if (expectedChecks(cid).length) return { st: 'NO CUMPLE', modo: 'Automática', rs: [], sinEvidencia: true };
     if (e.estado === 'Verificado' && (e.evidenciaManual || '').trim()) return { st: 'CUMPLE', modo: 'Manual', rs: [] };
@@ -153,11 +176,12 @@
   }
   function isVerifiable(cid) {
     const s = controlStatus(cid);
-    return s.modo === 'Automática' || s.modo === 'Manual';
+    return s.modo.startsWith('Automática') || s.modo === 'Manual';
   }
   function hallazgoEstado(h) {
     const ids = h.verificacion || [];
-    const rs = ids.map((id) => S.verificacion.resultados.find((r) => r.id === id)).filter(Boolean);
+    const eff = effectiveResults();
+    const rs = ids.map((id) => eff.find((r) => r.id === id)).filter(Boolean);
     if (ids.length && rs.length === ids.length && rs.every((r) => r.resultado === 'PASS')) return 'Verificado';
     if (rs.some((r) => r.resultado !== 'PASS') && h.estado !== 'Abierto') return 'Falla verificación';
     return h.estado;
@@ -195,6 +219,7 @@
       porVector: VECTORES.map((v) => [v, S.hallazgos.filter((h) => h.vector === v).length, S.hallazgos.filter((h, i) => h.vector === v && ['Remediado', 'Verificado'].includes(hEst[i])).length]),
       tests: S.verificacion.resultados.length,
       testsOk: S.verificacion.resultados.filter((r) => r.resultado === 'PASS').length,
+      mfaDocumentado: mfaDoc(),
     };
   }
 
@@ -202,7 +227,7 @@
   function badge(v) {
     const map = {
       'CUMPLE': 'b-ok', 'NO CUMPLE': 'b-bad', 'POR VERIFICAR': 'b-warn', 'PLANIFICADO': 'b-mute', 'NO APLICA': 'b-mute',
-      'PASS': 'b-ok', 'FAIL': 'b-bad',
+      'PASS': 'b-ok', 'FAIL': 'b-bad', 'DOCUMENTADO': 'b-info',
       'Crítica': 'b-crit', 'Alta': 'b-bad', 'Media': 'b-warn', 'Baja': 'b-info',
       'Abierto': 'b-bad', 'En remediación': 'b-warn', 'Remediado': 'b-info', 'Verificado': 'b-ok', 'Falla verificación': 'b-bad',
       'Planificado': 'b-mute', 'Implementado': 'b-info', 'No aplica': 'b-mute',
@@ -366,8 +391,39 @@
         rows: a.lineamientos, title: 'lineamiento', keyLabel: 'tema',
         cols: [{ k: 'tema', label: 'Tema' }, { k: 'texto', label: 'Lineamiento', wrap: true }],
         fields: [{ k: 'tema', label: 'Tema' }, { k: 'texto', label: 'Lineamiento', type: 'textarea', rows: 4 }],
-      })}</div>`;
+      })}</div>` + mfaCard();
   };
+
+  /** Procedimiento de activación de MFA (cuenta root y usuarios IAM), documentado por instrucción docente. */
+  function mfaCard() {
+    const f = S.mfa;
+    setTimeout(() => {
+      $$('[data-mfa]').forEach((el) => el.onchange = () => {
+        const k = el.dataset.mfa;
+        if (el.type === 'checkbox') f[k] = el.checked;
+        else if (el.dataset.lines !== undefined) f[k] = el.value.split('\n').map((x) => x.trim()).filter(Boolean);
+        else f[k] = el.value;
+        save(); render(); toast('Procedimiento MFA actualizado');
+      });
+    });
+    const ok = mfaDoc();
+    const ol = (arr) => `<ol class="steps">${(arr || []).map((t) => `<li>${TE(t)}</li>`).join('')}</ol>`;
+    return `<div class="card" id="mfa"><h2>Procedimiento de activación de MFA (cuenta root y usuarios IAM)</h2>
+      <div class="callout ${ok ? '' : 'warn'}">${ok
+        ? `Procedimiento documentado: las pruebas <span class="mono">AWS-01</span> y <span class="mono">AWS-02</span> se consideran <strong>DOCUMENTADO</strong> en la verificación si no pueden ejecutarse o fallan en el entorno de la actividad.`
+        : 'Complete los pasos y marque «Procedimiento documentado» para que AWS-01 y AWS-02 se den por cumplidas según la instrucción docente.'}</div>
+      <label class="f"><span><input type="checkbox" data-mfa="documentado" ${f.documentado ? 'checked' : ''}> Procedimiento documentado en reemplazo de la activación (entorno AWS sin soporte de MFA)</span></label>
+      <div class="form-grid" style="margin-top:10px">
+        <label class="f full">Instrucción docente<textarea data-mfa="instruccion" rows="3">${esc(f.instruccion)}</textarea></label>
+        <label class="f full">Limitación del entorno<textarea data-mfa="limitacion" rows="3">${esc(f.limitacion)}</textarea></label>
+        <label class="f full">Requisitos (uno por línea)<textarea data-mfa="requisitos" data-lines rows="4">${esc((f.requisitos || []).join('\n'))}</textarea></label>
+        <label class="f full">A. Activar MFA en el usuario raíz (un paso por línea)<textarea data-mfa="pasosRoot" data-lines rows="8">${esc((f.pasosRoot || []).join('\n'))}</textarea></label>
+        <label class="f full">B. Activar MFA en los usuarios IAM (un paso por línea)<textarea data-mfa="pasosIAM" data-lines rows="8">${esc((f.pasosIAM || []).join('\n'))}</textarea></label>
+        <label class="f full">C. Verificación (un comando por línea)<textarea data-mfa="verificacion" data-lines rows="4" class="mono">${esc((f.verificacion || []).join('\n'))}</textarea></label>
+      </div>
+      <details style="margin-top:10px"><summary class="small">Vista previa con el grupo aplicado</summary>
+        <h3>A. Usuario raíz</h3>${ol(f.pasosRoot)}<h3>B. Usuarios IAM</h3>${ol(f.pasosIAM)}<h3>C. Verificación</h3><pre>${(f.verificacion || []).map(TE).join('\n')}</pre></details></div>`;
+  }
 
   /* ---------- 3. Inventario ---------- */
   views.inventario = () => {
@@ -432,7 +488,7 @@
           <dt>Reproducción</dt><dd><pre>${TE(h.comando)}</pre></dd>
           <dt>Remediación</dt><dd>${TE(h.remediacion)}</dd>
           <dt>Controles SoA</dt><dd>${chipsC(h.controles)}</dd>
-          <dt>Verificación</dt><dd>${chipsT(h.verificacion) || '<span class="muted">Verificación manual</span>'} ${(h.verificacion || []).map((id) => { const r = S.verificacion.resultados.find((x) => x.id === id); return r ? badge(r.resultado) : ''; }).join(' ')}</dd>
+          <dt>Verificación</dt><dd>${chipsT(h.verificacion) || '<span class="muted">Verificación manual</span>'} ${(h.verificacion || []).map((id) => { const r = effectiveResults().find((x) => x.id === id); return r ? badge(resLabel(r)) : ''; }).join(' ')}</dd>
         </dl><div style="margin-top:10px"><button class="btn ghost sm" data-edit-h="${esc(h.id)}">Editar</button></div></div></details>`;
       }).join('')}`;
   };
@@ -604,7 +660,7 @@
       const pb = $('#vf-paste-btn'); if (pb) pb.onclick = () => { const n = ingest($('#vf-paste').value, 'pegado-' + new Date().toISOString().slice(0, 16)); save(); render(); toast(`${n} resultados cargados`); };
       const ap = $('#vf-apply'); if (ap) ap.onclick = () => {
         let n = 0;
-        window.ISO27001.forEach((c) => { const st = controlStatus(c.id); if (st.st === 'CUMPLE' && st.modo === 'Automática' && S.soa[c.id].estado !== 'Verificado') { S.soa[c.id].estado = 'Verificado'; n++; } });
+        window.ISO27001.forEach((c) => { const st = controlStatus(c.id); if (st.st === 'CUMPLE' && st.modo.startsWith('Automática') && S.soa[c.id].estado !== 'Verificado') { S.soa[c.id].estado = 'Verificado'; n++; } });
         save(); render(); toast(`${n} controles marcados como Verificado`);
       };
       const cl = $('#vf-clear'); if (cl) cl.onclick = () => { if (confirm('¿Borrar todos los resultados de verificación cargados?')) { V.resultados = []; V.archivos = []; save(); render(); } };
@@ -616,6 +672,7 @@
         <div class="kpi"><div class="label">Pruebas cargadas</div><div class="value">${m.testsOk}/${m.tests}</div><div class="sub">PASS / total</div></div>
         <div class="kpi"><div class="label">Controles verificables</div><div class="value">${m.verifOk}/${m.verificables}</div><div class="sub">${m.cumplimientoVerif}% CUMPLE</div></div>
         <div class="kpi"><div class="label">Controles NO CUMPLE</div><div class="value" style="color:${m.nocumple ? 'var(--bad)' : 'var(--ok)'}">${m.nocumple}</div><div class="sub">deben remediarse y re-verificarse antes de la entrega</div></div></div>
+      ${mfaDoc() ? `<div class="callout">MFA: procedimiento de activación documentado (<a href="#alcance">Alcance → Procedimiento de activación de MFA</a>). Según la instrucción docente del 01-12-2026, las pruebas AWS-01 y AWS-02 se marcan como <strong>DOCUMENTADO</strong> y cuentan como cumplidas cuando el entorno AWS no permite activar MFA.</div>` : ''}
       <div class="card"><h2>Cargar resultados</h2>
         <div class="drop" id="vf-drop">Arrastre aquí uno o más archivos JSON generados por <span class="mono">audit_inka.py</span> o <label class="btn sm">seleccione archivos<input type="file" id="vf-file" accept="application/json,.json" multiple hidden></label></div>
         <details style="margin-top:10px"><summary class="small">Pegar JSON manualmente</summary><textarea id="vf-paste" rows="6" placeholder='{"resultados":[{"id":"EXT-02","resultado":"PASS","controles":["8.20"],"evidencia":"..."}]}'></textarea><button class="btn sm" id="vf-paste-btn" style="margin-top:6px">Cargar</button></details>
@@ -624,11 +681,11 @@
       <div class="card"><h2>Cumplimiento de la SoA</h2><div class="table-wrap"><table><thead><tr><th>Control</th><th>Nombre</th><th>Estado SoA</th><th>Verificación</th><th>Pruebas / evidencia</th><th>Resultado</th></tr></thead><tbody>
       ${aplicables.map((c) => { const st = controlStatus(c.id); const e = S.soa[c.id];
         return `<tr><td class="mono"><a href="#soa/${c.id}">${c.id}</a></td><td>${esc(c.nombre)}</td><td>${badge(e.estado)}</td><td>${st.modo}</td>
-        <td>${st.modo === 'Automática' ? chipsT(expectedChecks(c.id).map((x) => x.id)) + (st.sinEvidencia ? '<div class="small" style="color:var(--bad)">Sin resultados cargados</div>' : '') : `<span class="small">${TE(e.evidenciaManual)}</span>`}</td>
+        <td>${st.modo.startsWith('Automática') ? chipsT(expectedChecks(c.id).map((x) => x.id)) + (st.sinEvidencia ? '<div class="small" style="color:var(--bad)">Sin resultados cargados</div>' : '') : `<span class="small">${TE(e.evidenciaManual)}</span>`}</td>
         <td>${badge(st.st)}</td></tr>`; }).join('')}
       </tbody></table></div></div>
       <div class="card"><h2>Resultados de pruebas técnicas</h2><div class="table-wrap"><table><thead><tr><th>ID</th><th>Prueba</th><th>Controles</th><th>Hallazgos</th><th>Resultado</th><th>Evidencia</th></tr></thead><tbody>
-      ${V.resultados.map((r) => `<tr id="t-${esc(r.id)}"><td class="mono">${esc(r.id)}</td><td>${esc(r.nombre)}</td><td>${chipsC(r.controles)}</td><td>${chipsH(r.hallazgos)}</td><td>${badge(r.resultado)}</td>
+      ${effectiveResults().slice().sort((a, b) => a.id.localeCompare(b.id)).map((r) => `<tr id="t-${esc(r.id)}"><td class="mono">${esc(r.id)}</td><td>${esc(r.nombre)}</td><td>${chipsC(r.controles)}</td><td>${chipsH(r.hallazgos)}</td><td>${badge(resLabel(r))}${r.documentado ? `<div class="small muted">real: ${esc(r.resultadoReal)}</div>` : ''}</td>
         <td class="wrap"><details><summary class="small">ver</summary><pre>${esc(prettyEv(r.evidencia))}</pre><div class="small muted">${esc(r.fuente || '')} · ${esc(r.fecha || '')}</div></details></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Aún no se cargan resultados. Ejecute el script de auditoría.</td></tr>'}
       </tbody></table></div></div>
       <div class="card"><h2>Plan de pruebas técnicas (defensa en vivo)</h2>
@@ -736,7 +793,7 @@
       }, opts));
       y = doc.lastAutoTable.finalY + 6;
     };
-    const statusColor = (txt) => ({ 'CUMPLE': [21, 128, 61], 'PASS': [21, 128, 61], 'NO CUMPLE': [185, 28, 28], 'FAIL': [185, 28, 28], 'Crítica': [127, 29, 29], 'Alta': [185, 28, 28], 'Verificado': [21, 128, 61] }[txt]);
+    const statusColor = (txt) => ({ 'CUMPLE': [21, 128, 61], 'PASS': [21, 128, 61], 'NO CUMPLE': [185, 28, 28], 'FAIL': [185, 28, 28], 'Crítica': [127, 29, 29], 'Alta': [185, 28, 28], 'Verificado': [21, 128, 61], 'DOCUMENTADO': [29, 78, 216] }[txt]);
     const colorize = (cols) => ({ didParseCell: (d) => { if (d.section === 'body' && cols.includes(d.column.index)) { const c = statusColor(d.cell.raw); if (c) { d.cell.styles.textColor = c; d.cell.styles.fontStyle = 'bold'; } } } });
     const bar = (x, yy, w, p, color = TEAL) => { doc.setFillColor(226, 232, 240); doc.roundedRect(x, yy, w, 3, 1.5, 1.5, 'F'); if (p > 0) { doc.setFillColor(...color); doc.roundedRect(x, yy, Math.max(3, (w * p) / 100), 3, 1.5, 1.5, 'F'); } };
 
@@ -795,6 +852,20 @@
     table(['ID', 'Objetivo', 'Indicador / meta'], S.alcance.objetivos.map((o) => [o.id, o.objetivo, o.indicador]), { columnStyles: { 0: { cellWidth: 16 } } });
     h2('Lineamientos de control de acceso (IAM, mínimo privilegio, MFA) y criptografía');
     table(['Tema', 'Lineamiento'], S.alcance.lineamientos.map((l) => [l.tema, l.texto]), { columnStyles: { 0: { cellWidth: 40, fontStyle: 'bold' } } });
+    if ((S.mfa.pasosRoot || []).length || (S.mfa.pasosIAM || []).length) {
+      h2('Procedimiento de activación de MFA (cuenta root y usuarios IAM)');
+      if (S.mfa.instruccion) para('Instrucción docente: ' + S.mfa.instruccion, 9, { bold: false });
+      if (S.mfa.limitacion) para('Limitación del entorno: ' + S.mfa.limitacion, 9);
+      if ((S.mfa.requisitos || []).length) { para('Requisitos previos', 9.5, { bold: true }); bullets(S.mfa.requisitos); }
+      const steps = (arr) => table(['Paso', 'Acción'], arr.map((t, i) => [String(i + 1), t]), { columnStyles: { 0: { cellWidth: 12, halign: 'center', fontStyle: 'bold' } }, styles: { fontSize: 8.3, cellPadding: 1.6, overflow: 'linebreak' } });
+      if ((S.mfa.pasosRoot || []).length) { para('A. Activar MFA en el usuario raíz', 9.5, { bold: true }); steps(S.mfa.pasosRoot); }
+      if ((S.mfa.pasosIAM || []).length) { para('B. Activar MFA en los usuarios IAM (grupo inka-g' + G() + '-operadores)', 9.5, { bold: true }); steps(S.mfa.pasosIAM); }
+      if ((S.mfa.verificacion || []).length) {
+        para('C. Verificación de la configuración', 9.5, { bold: true });
+        table(['Comando de verificación'], S.mfa.verificacion.map((c) => [c]), { styles: { font: 'courier', fontSize: 7.4, cellPadding: 1.5 } });
+      }
+      if (mfaDoc()) para('Con esta documentación se da por cumplido el requisito de MFA de la cuenta AWS (pruebas AWS-01 y AWS-02 registradas como DOCUMENTADO en la sección 8).', 8.5, { bold: true });
+    }
 
     /* 3. Inventario */
     h1('3. Inventario de activos on premise y on cloud');
@@ -815,7 +886,7 @@
         head: [[{ content: P(`${h.id} · ${h.titulo}`), colSpan: 2 }]],
         body: [['Activo', `${h.activo} — ${(S.inventario.find((a) => a.id === h.activo) || {}).nombre || ''}`], ['Vector / categoría', `${h.vector} · ${h.categoria} · ${h.tipo} · Severidad ${h.severidad}`],
           ['Descripción', h.descripcion], ['Evidencia técnica', h.evidencia], ['Reproducción', h.comando], ['Remediación', h.remediacion],
-          ['Controles SoA', (h.controles || []).map((c) => `${c} ${(iso(c) || {}).nombre || ''}`).join('\n')], ['Verificación', ((h.verificacion || []).map((id) => { const r = S.verificacion.resultados.find((x) => x.id === id); return id + (r ? ` (${r.resultado})` : ''); }).join(', ')) || 'Manual'], ['Estado', hallazgoEstado(h)]].map(([a, b]) => [P(a), P(b)]),
+          ['Controles SoA', (h.controles || []).map((c) => `${c} ${(iso(c) || {}).nombre || ''}`).join('\n')], ['Verificación', ((h.verificacion || []).map((id) => { const r = effectiveResults().find((x) => x.id === id); return id + (r ? ` (${resLabel(r)})` : ''); }).join(', ')) || 'Manual'], ['Estado', hallazgoEstado(h)]].map(([a, b]) => [P(a), P(b)]),
         styles: { fontSize: 8, cellPadding: 1.6, overflow: 'linebreak' }, headStyles: { fillColor: [30, 41, 59], textColor: 255 },
         columnStyles: { 0: { cellWidth: 32, fontStyle: 'bold', textColor: [71, 85, 105] } },
         didParseCell: (d) => { if (d.section === 'body' && d.row.index === 4 && d.column.index === 1) { d.cell.styles.font = 'courier'; d.cell.styles.fontSize = 7.5; } },
@@ -857,14 +928,16 @@
     h1('8. Verificación activa (Compliance-as-Code)');
     para(`Resultados de las pruebas técnicas (AWS CLI, Nmap, Curl, acceso directo a 3306 y privilegios de BD) ejecutadas con scripts/audit_inka.py e ingeridas por el sistema. ${m.testsOk} de ${m.tests} pruebas en PASS; ${m.verifOk} de ${m.verificables} controles verificables en CUMPLE.`);
     if (S.verificacion.archivos.length) table(['Archivo', 'Modo', 'Objetivo', 'Generado', 'PASS / total'], S.verificacion.archivos.map((a) => [a.nombre, a.modo, a.objetivo || '', a.generado, `${a.resumen.pass ?? '?'} / ${a.resumen.total ?? '?'}`]));
+    if (mfaDoc()) para('MFA de la cuenta AWS: el entorno de la actividad no permite activarlo; por instrucción docente (01-12-2026) se documentó el procedimiento de activación (sección 2) y las pruebas AWS-01 y AWS-02 se registran como DOCUMENTADO, contando como cumplidas.', 8.5);
     h2('Resultados de pruebas técnicas');
-    if (S.verificacion.resultados.length) {
-      table(['ID', 'Prueba', 'Controles', 'Resultado', 'Evidencia'], S.verificacion.resultados.map((r) => [r.id, r.nombre, (r.controles || []).join(', '), r.resultado, String(r.evidencia || '').slice(0, 420)]),
+    const effR = effectiveResults().slice().sort((a, b) => a.id.localeCompare(b.id));
+    if (effR.length) {
+      table(['ID', 'Prueba', 'Controles', 'Resultado', 'Evidencia'], effR.map((r) => [r.id, r.nombre, (r.controles || []).join(', '), resLabel(r), String(r.evidencia || '').slice(0, 420)]),
         Object.assign({ styles: { fontSize: 7, cellPadding: 1.2 }, columnStyles: { 0: { cellWidth: 14 }, 1: { cellWidth: 48 }, 2: { cellWidth: 20 }, 3: { cellWidth: 16 } } }, colorize([3])));
     } else para('Aún no se han cargado resultados de verificación.', 9, { bold: true });
     h2('Cumplimiento de controles de la SoA');
     table(['Control', 'Nombre', 'Verificación', 'Pruebas / evidencia', 'Resultado'],
-      window.ISO27001.filter((c) => S.soa[c.id].aplica && isVerifiable(c.id)).map((c) => { const st = controlStatus(c.id); return [c.id, c.nombre, st.modo, st.modo === 'Automática' ? expectedChecks(c.id).map((x) => x.id).join(', ') + (st.sinEvidencia ? ' (sin resultados)' : '') : S.soa[c.id].evidenciaManual, st.st]; }),
+      window.ISO27001.filter((c) => S.soa[c.id].aplica && isVerifiable(c.id)).map((c) => { const st = controlStatus(c.id); return [c.id, c.nombre, st.modo, st.modo.startsWith('Automática') ? expectedChecks(c.id).map((x) => x.id + (MFA_CHECKS.includes(x.id) && mfaDoc() ? ' (doc.)' : '')).join(', ') + (st.sinEvidencia ? ' (sin resultados)' : '') : S.soa[c.id].evidenciaManual, st.st]; }),
       Object.assign({ styles: { fontSize: 7.3, cellPadding: 1.3 }, columnStyles: { 0: { cellWidth: 13 }, 2: { cellWidth: 22 }, 4: { cellWidth: 24 } } }, colorize([4])));
 
     /* 9. Política */
@@ -967,6 +1040,6 @@
     $('#save-state').textContent = 'Datos en este navegador';
   }
 
-  window.INKA = { get state() { return S; }, metrics, controlStatus, buildPDF, ingest, CHECKS };
+  window.INKA = { get state() { return S; }, metrics, controlStatus, buildPDF, ingest, CHECKS, effectiveResults };
   init();
 })();

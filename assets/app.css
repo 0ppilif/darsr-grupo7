@@ -128,3 +128,4 @@ dl.meta dd { margin: 0; }
   #main { padding: 16px; }
   .form-grid { grid-template-columns: 1fr; }
 }
+.steps { margin: 6px 0 10px; padding-left: 22px; font-size: 13px; } .steps li { margin: 3px 0; }

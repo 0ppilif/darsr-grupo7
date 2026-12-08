@@ -57,6 +57,19 @@ bash infra/05-cerrar-bastion.sh       # retira el proxy temporal (agregar --sin-
 ssh -i $KEY_NAME.pem ubuntu@$WEB_IP "sudo systemctl disable --now tinyproxy"
 ```
 
+## MFA documentado (instrucción docente 01-12-2026)
+
+El entorno AWS de la actividad no permite activar MFA en la cuenta root ni en los usuarios IAM. Por instrucción del
+docente, el requisito se cumple **documentando el procedimiento de activación**. El procedimiento completo (requisitos,
+pasos para root, pasos para usuarios IAM con la política `DenyAllWithoutMFA` y comandos de verificación) está en
+`data/proyecto-grupoN.json` → `mfa`. Se edita en **Alcance → Procedimiento de activación de MFA** y se imprime en la
+sección 2 del PDF.
+
+Mientras la casilla *Procedimiento documentado* esté marcada, el módulo **Verificación** registra las pruebas `AWS-01` y
+`AWS-02` como **DOCUMENTADO** (se muestra igual el resultado real). Cuentan como cumplidas para los controles 8.5 y 5.17,
+pero solo si el control tiene además alguna otra prueba real cargada. La documentación nunca reemplaza al resto de las
+pruebas.
+
 ## Verificación (Compliance-as-Code) y defensa en vivo
 
 ```bash

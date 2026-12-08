@@ -1907,7 +1907,7 @@
       {
         "id": "E1",
         "nombre": "Aseguramiento de la cuenta AWS",
-        "descripcion": "MFA root e IAM, grupo de mínimo privilegio, política de contraseñas, Budgets, cifrado EBS por defecto (00-asegurar-cuenta.sh).",
+        "descripcion": "MFA root e IAM (procedimiento documentado en la sección 2 por limitación del entorno AWS de la actividad), grupo de mínimo privilegio, política de contraseñas, Budgets, cifrado EBS por defecto (00-asegurar-cuenta.sh).",
         "estado": "Pendiente",
         "avance": 0
       },
@@ -2305,6 +2305,42 @@
           }
         ]
       }
+    ]
+  },
+  "mfa": {
+    "documentado": true,
+    "instruccion": "Correo del docente Marcos Rodríguez Cerda (01-12-2026): por limitaciones del entorno AWS utilizado en la actividad, cuando no sea posible implementar la condición de MFA, se da por cumplido el requisito documentando el procedimiento de activación con los pasos necesarios para dejarla habilitada en un entorno AWS.",
+    "limitacion": "El entorno AWS entregado para la actividad no permite administrar la cuenta root ni asignar dispositivos MFA a las identidades, por lo que la condición de MFA no puede activarse en la cuenta del grupo. Se documenta el procedimiento completo para una cuenta AWS estándar y se mantienen los controles técnicos que sí pueden aplicarse (política DenyAllWithoutMFA preparada en 00-asegurar-cuenta.sh y MFA TOTP en el panel de administración de la plataforma).",
+    "requisitos": [
+      "Acceso de usuario raíz a la cuenta AWS (correo y contraseña de la cuenta) para activar el MFA de root.",
+      "Un usuario IAM administrativo, o el usuario raíz, para crear el grupo inka-g{N}-operadores y los usuarios IAM de cada integrante.",
+      "Un teléfono con una aplicación de autenticación TOTP compatible (Google Authenticator, Microsoft Authenticator, Authy u otra) o una llave de seguridad FIDO2/passkey.",
+      "AWS CLI v2 configurada para las verificaciones por línea de comandos."
+    ],
+    "pasosRoot": [
+      "Iniciar sesión en https://console.aws.amazon.com eligiendo «Usuario raíz» y el correo de la cuenta.",
+      "Abrir el menú con el nombre de la cuenta (esquina superior derecha) y seleccionar «Credenciales de seguridad» (Security credentials).",
+      "En la sección «Autenticación multifactor (MFA)», pulsar «Asignar dispositivo MFA» (Assign MFA device).",
+      "Escribir un nombre para el dispositivo (por ejemplo, root-inka-g{N}) y seleccionar el tipo «Aplicación de autenticación» (Authenticator app). También se admite una llave de acceso o llave de seguridad (passkey/FIDO2) o un token TOTP de hardware.",
+      "Abrir la aplicación de autenticación en el teléfono, agregar una cuenta nueva y escanear el código QR que muestra la consola (o ingresar la clave secreta).",
+      "Ingresar en la consola dos códigos MFA consecutivos generados por la aplicación (Código MFA 1 y Código MFA 2) y pulsar «Agregar MFA».",
+      "Comprobar que el dispositivo aparece en la lista de dispositivos MFA, cerrar sesión y volver a ingresar: la consola debe solicitar el código de 6 dígitos.",
+      "No crear access keys para el usuario raíz; usarlo solo para tareas que lo requieran y guardar el dispositivo MFA en un lugar seguro."
+    ],
+    "pasosIAM": [
+      "Con un administrador, ejecutar infra/00-asegurar-cuenta.sh: crea las políticas inka-require-mfa-g{N} (DenyAllWithoutMFA) e inka-operator-g{N} (mínimo privilegio) y las adjunta al grupo inka-g{N}-operadores.",
+      "En IAM > Usuarios > «Crear usuario», crear un usuario nominativo por integrante con acceso a la consola, contraseña conforme a la política de la cuenta (14 o más caracteres) y cambio obligatorio en el primer inicio de sesión; agregarlo al grupo inka-g{N}-operadores (aws iam add-user-to-group --group-name inka-g{N}-operadores --user-name <usuario>).",
+      "Cada integrante inicia sesión con la URL de inicio de sesión de la cuenta (https://<id-cuenta>.signin.aws.amazon.com/console). Mientras no tenga MFA, la política DenyAllWithoutMFA solo le permite administrar su propio dispositivo MFA y su contraseña.",
+      "En IAM > Usuarios > <usuario> > pestaña «Credenciales de seguridad», pulsar «Asignar dispositivo MFA», nombrarlo (por ejemplo, inka-g{N}-<usuario>), elegir «Aplicación de autenticación», escanear el código QR e ingresar dos códigos consecutivos.",
+      "Cerrar sesión y volver a ingresar: ahora la consola solicita el código MFA y el usuario recupera los permisos del grupo inka-g{N}-operadores.",
+      "Alternativa por AWS CLI (ejecutada por el administrador): aws iam create-virtual-mfa-device --virtual-mfa-device-name inka-g{N}-<usuario> --outfile qr-<usuario>.png --bootstrap-method QRCodePNG; luego aws iam enable-mfa-device --user-name <usuario> --serial-number arn:aws:iam::<id-cuenta>:mfa/inka-g{N}-<usuario> --authentication-code1 <código1> --authentication-code2 <código2>.",
+      "Para usar la AWS CLI con MFA: aws sts get-session-token --serial-number arn:aws:iam::<id-cuenta>:mfa/inka-g{N}-<usuario> --token-code <código> y exportar las credenciales temporales (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN)."
+    ],
+    "verificacion": [
+      "aws iam get-account-summary --query SummaryMap.AccountMFAEnabled   # debe devolver 1 (MFA del usuario raíz activo)",
+      "aws iam list-mfa-devices --user-name <usuario>   # debe listar el dispositivo de cada usuario IAM",
+      "aws iam generate-credential-report && aws iam get-credential-report --query Content --output text | base64 -d | cut -d, -f1,4,8   # columna mfa_active = true para todos los usuarios con contraseña",
+      "python3 scripts/audit_inka.py aws --grupo {N}   # pruebas AWS-01 y AWS-02 en PASS"
     ]
   }
 }
