@@ -5,7 +5,7 @@
 set -euo pipefail
 : "${GRUPO:?Defina GRUPO}"
 DOMAIN="${1:-}"
-REPO_URL="${REPO_URL:-https://github.com/0ppilif/darsr-grupo${GRUPO}.git}"
+REPO_URL="${REPO_URL:-https://github.com/matias725/desarrollo-ti-.git}"
 
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get -y upgrade
