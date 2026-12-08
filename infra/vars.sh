@@ -9,7 +9,7 @@ export BUDGET_EMAIL="${BUDGET_EMAIL:-correo@inacapmail.cl}"
 export BUDGET_USD="${BUDGET_USD:-5}"
 export KEY_NAME="${KEY_NAME:-inka-g${GRUPO}-key}"
 export INSTANCE_TYPE="${INSTANCE_TYPE:-t3.micro}"   # capa gratuita (t2.micro en cuentas antiguas)
-export REPO_URL="${REPO_URL:-https://github.com/0ppilif/darsr-grupo${GRUPO}.git}"
+export REPO_URL="${REPO_URL:-https://github.com/matias725/desarrollo-ti-.git}"
 
 export VPC_CIDR="10.${GRUPO}.0.0/16"
 export PUB_CIDR="10.${GRUPO}.1.0/24"

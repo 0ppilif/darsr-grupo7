@@ -3,6 +3,7 @@
 set -euo pipefail
 source "$(dirname "$0")/vars.sh"
 export AWS_DEFAULT_REGION="$AWS_REGION"
+ACCOUNT_ID="${ACCOUNT_ID:-$(aws sts get-caller-identity --query Account --output text)}"; save ACCOUNT_ID "$ACCOUNT_ID"
 BUCKET="inka-g${GRUPO}-cloudtrail-${ACCOUNT_ID}"
 
 if [[ "$AWS_REGION" == "us-east-1" ]]; then
