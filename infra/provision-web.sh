@@ -9,7 +9,7 @@ REPO_URL="${REPO_URL:-https://github.com/matias725/desarrollo-ti-.git}"
 
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get -y upgrade
-DEBIAN_FRONTEND=noninteractive apt-get install -y apache2 php libapache2-mod-php php-mysql mariadb-client \
+DEBIAN_FRONTEND=noninteractive apt-get install -y apache2 php libapache2-mod-php php-mysql php-mbstring mariadb-client \
   git openssl tinyproxy unattended-upgrades fail2ban
 
 # --- Proxy temporal para la BD (solo 10.N.2.0/24) ---
