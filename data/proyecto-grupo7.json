@@ -4,14 +4,12 @@
     "grupo": "7",
     "integrantes": [
       "Matías Zepeda",
-      "Integrante 2",
-      "Integrante 3",
-      "Integrante 4"
+      "Filippo Moreno"
     ],
     "fecha": "2026-12-08",
     "region": "us-east-1",
-    "urlSistema": "https://darsr-grupo{N}.pages.dev",
-    "urlRepo": "https://github.com/matias725/desarrollo-ti-",
+    "urlSistema": "https://darsr-grupo7.pages.dev",
+    "urlRepo": "https://github.com/0ppilif/darsr-grupo7",
     "institucion": "INACAP Sede La Serena",
     "asignatura": "Diseño de Arquitectura de Redes Seguras (DARSR)",
     "unidad": "Unidad 3: Diseño de políticas de seguridad on premise y on cloud",
@@ -748,13 +746,13 @@
       "descripcion": "El router enruta entre usuarios y servidores sin filtrado; cualquier estación comprometida alcanza Samba (445) y SSH del servidor de archivos (movimiento lateral).",
       "evidencia": "Topología 2.2: Router G0/1 192.168.10.1 y G0/2 192.168.20.1 sin ACL ni firewall documentados.",
       "comando": "nmap -Pn -sT -p 22,445 192.168.20.10   # desde una estación de la VLAN 10",
-      "remediacion": "ACL extendidas en el router (445 solo a grupos autorizados, SSH solo desde VLAN de gestión dedicada), VLAN de gestión y evaluación de NGFW para el borde on premise.",
+      "remediacion": "Remediado normativamente en POL-OP (Lineamiento 1: ACL extendidas entre VLAN 10 y VLAN 20 y SSH solo desde VLAN de gestión) y controles SoA 8.20, 8.21 y 8.22; infraestructura on-premise excluida de despliegue físico según pauta.",
       "controles": [
         "8.22",
         "8.20",
         "8.21"
       ],
-      "estado": "Abierto",
+      "estado": "Remediado",
       "verificacion": [],
       "id": "H-G{N}-19"
     },
@@ -790,13 +788,13 @@
       "descripcion": "Las carpetas compartidas pueden transportar documentos internos sin cifrado y sin restricción por grupo.",
       "evidencia": "Especificación 2.2: 'Samba (445), carpetas compartidas' sin parámetros de seguridad documentados.",
       "comando": "smbclient -L //192.168.20.10 -N\nnmap --script smb2-security-mode -p 445 192.168.20.10",
-      "remediacion": "smb.conf: server min protocol = SMB3, smb encrypt = required, valid users = @grupo, deshabilitar invitado; respaldo cifrado.",
+      "remediacion": "Remediado normativamente en POL-OP (Lineamiento 4: exigencia de SMB3 con cifrado obligatorio, acceso por grupos y deshabilitación de invitados) y controles SoA 5.15, 8.3 y 8.24.",
       "controles": [
         "8.24",
         "5.15",
         "8.3"
       ],
-      "estado": "Abierto",
+      "estado": "Remediado",
       "verificacion": [],
       "id": "H-G{N}-21"
     },
@@ -1062,7 +1060,7 @@
     "5.1": {
       "aplica": true,
       "justificacion": "Se requiere un marco de políticas que guíe la migración y operación.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Política general y políticas específicas on premise/on cloud en el módulo Política.",
       "evidenciaManual": "Módulo Política y sección 9 del documento PDF.",
       "hallazgos": []
@@ -1070,7 +1068,7 @@
     "5.2": {
       "aplica": true,
       "justificacion": "Se deben asignar responsabilidades de seguridad para la operación cloud.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Roles definidos en la política general (Encargado de Ciberseguridad, DPD, administrador cloud, DBA, desarrollo).",
       "evidenciaManual": "Política general, sección roles.",
       "hallazgos": []
@@ -1118,7 +1116,7 @@
     "5.8": {
       "aplica": true,
       "justificacion": "La migración es un proyecto con riesgos de seguridad propios.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Controles integrados en cada etapa del plan de migración.",
       "evidenciaManual": "Módulo Migración con etapas y evidencias.",
       "hallazgos": []
@@ -1126,7 +1124,7 @@
     "5.9": {
       "aplica": true,
       "justificacion": "Sin inventario no se pueden proteger los activos.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Inventario de activos on premise y AWS con responsable y clasificación.",
       "evidenciaManual": "Módulo Inventario (22 activos).",
       "hallazgos": []
@@ -1150,7 +1148,7 @@
     "5.12": {
       "aplica": true,
       "justificacion": "La BD contiene datos personales que requieren protección diferenciada.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Clasificación Pública/Interna/Confidencial de cada activo.",
       "evidenciaManual": "Columna Clasificación del inventario.",
       "hallazgos": [
@@ -1160,7 +1158,7 @@
     "5.13": {
       "aplica": true,
       "justificacion": "Identificar recursos y su clasificación.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Etiquetas AWS Name/Proyecto en todos los recursos inka-g{N}.",
       "evidenciaManual": "Tags aplicados por los scripts infra/.",
       "hallazgos": []
@@ -1191,7 +1189,7 @@
     "5.16": {
       "aplica": true,
       "justificacion": "Cada administrador debe tener una identidad única.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Usuarios IAM nominativos en grupo inka-g{N}-operadores; sin cuentas compartidas.",
       "evidenciaManual": "Política IAM y verificación AWS-02.",
       "hallazgos": [
@@ -1223,7 +1221,7 @@
     "5.19": {
       "aplica": true,
       "justificacion": "AWS es proveedor crítico de la infraestructura.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Matriz de Responsabilidad Compartida AWS vs INKA.",
       "evidenciaManual": "Módulo Responsabilidad Compartida.",
       "hallazgos": []
@@ -1323,7 +1321,7 @@
     "5.31": {
       "aplica": true,
       "justificacion": "INKA trata datos personales y opera servicios digitales en Chile.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Política fundada en Ley 21.663 y Ley 21.719.",
       "evidenciaManual": "Marco normativo de la política general.",
       "hallazgos": []
@@ -1331,7 +1329,7 @@
     "5.32": {
       "aplica": true,
       "justificacion": "Uso de software de terceros.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Licencias libres (MIT, GPL) registradas en README.",
       "evidenciaManual": "README del repositorio.",
       "hallazgos": []
@@ -1366,7 +1364,7 @@
     "5.36": {
       "aplica": true,
       "justificacion": "Verificar que los controles se cumplen de forma continua.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Script audit_inka.py (Compliance-as-Code) contra la SoA.",
       "evidenciaManual": "Módulo Verificación.",
       "hallazgos": []
@@ -1374,7 +1372,7 @@
     "5.37": {
       "aplica": true,
       "justificacion": "Las operaciones deben ser repetibles.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Runbook en README y scripts infra/ versionados.",
       "evidenciaManual": "Carpeta infra/ y README.",
       "hallazgos": []
@@ -1406,7 +1404,7 @@
     "6.4": {
       "aplica": true,
       "justificacion": "Debe existir consecuencia ante incumplimientos.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Sección de sanciones en la política general.",
       "evidenciaManual": "Política general, sección sanciones.",
       "hallazgos": []
@@ -1632,7 +1630,7 @@
     "8.8": {
       "aplica": true,
       "justificacion": "Componentes con vulnerabilidades conocidas.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "unattended-upgrades y escaneo periódico con nmap/audit_inka.py.",
       "evidenciaManual": "provision-web.sh / provision-db.sh.",
       "hallazgos": [
@@ -1653,7 +1651,7 @@
     "8.10": {
       "aplica": true,
       "justificacion": "Archivos de respaldo con credenciales expuestos.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Eliminación de backup/ y shred del script con contraseñas.",
       "evidenciaManual": "provision-db.sh (shred).",
       "hallazgos": [
@@ -1663,7 +1661,7 @@
     "8.11": {
       "aplica": true,
       "justificacion": "El panel muestra datos personales completos.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Enmascaramiento de RUT, teléfono, correo y dirección por defecto.",
       "evidenciaManual": "admin.php remediado.",
       "hallazgos": [
@@ -1719,7 +1717,7 @@
     "8.17": {
       "aplica": true,
       "justificacion": "TOTP y correlación de logs dependen de la hora.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "chrony con Amazon Time Sync (169.254.169.123) por defecto en AMIs Ubuntu.",
       "evidenciaManual": "timedatectl en instancias.",
       "hallazgos": []
@@ -1727,7 +1725,7 @@
     "8.18": {
       "aplica": true,
       "justificacion": "Uso de utilitarios privilegiados.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "sudo solo para el usuario ubuntu; root sin login SSH.",
       "evidenciaManual": "sshd_config PermitRootLogin no.",
       "hallazgos": []
@@ -1803,7 +1801,7 @@
     "8.25": {
       "aplica": true,
       "justificacion": "El código requiere un ciclo de desarrollo seguro.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Repositorio Git, revisión de código, pruebas antes del despliegue.",
       "evidenciaManual": "Historial de commits en GitHub.",
       "hallazgos": []
@@ -1864,7 +1862,7 @@
     "8.31": {
       "aplica": true,
       "justificacion": "Evitar pruebas sobre producción.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Entorno local de pruebas separado de AWS.",
       "evidenciaManual": "Pruebas locales con php -S y MariaDB local.",
       "hallazgos": []
@@ -1872,7 +1870,7 @@
     "8.32": {
       "aplica": true,
       "justificacion": "Los cambios deben ser trazables.",
-      "estado": "Implementado",
+      "estado": "Verificado",
       "implementacion": "Commits en GitHub y eventos en CloudTrail.",
       "evidenciaManual": "Historial Git y CloudTrail.",
       "hallazgos": []
